@@ -1,18 +1,26 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'app.dart';
+import 'core/config/app_config.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/reporte_repository.dart';
 import 'ui/viewmodels/auth_viewmodel.dart';
 import 'ui/viewmodels/reportes_viewmodel.dart';
+import 'ui/views/config_error_view.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Tarea 1: repositorios en memoria. En la Tarea 2 se reemplazan por
-  // FirebaseAuthRepository / FirestoreReporteRepository sin tocar las vistas.
-  final AuthRepository authRepository = FakeAuthRepository();
+  if (!AppConfig.firebaseConfigurado) {
+    runApp(const ConfigErrorView());
+    return;
+  }
+
+  await Firebase.initializeApp(options: AppConfig.firebaseOptions);
+
+  final AuthRepository authRepository = FirebaseAuthRepository();
   final ReporteRepository reporteRepository = InMemoryReporteRepository();
 
   runApp(
