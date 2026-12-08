@@ -5,8 +5,10 @@ import 'package:provider/provider.dart';
 import 'app.dart';
 import 'core/config/app_config.dart';
 import 'data/repositories/auth_repository.dart';
+import 'data/repositories/favorito_repository.dart';
 import 'data/repositories/reporte_repository.dart';
 import 'ui/viewmodels/auth_viewmodel.dart';
+import 'ui/viewmodels/favoritos_viewmodel.dart';
 import 'ui/viewmodels/reportes_viewmodel.dart';
 import 'ui/views/config_error_view.dart';
 
@@ -29,6 +31,9 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => AuthViewModel(authRepository)),
         ChangeNotifierProvider(
           create: (_) => ReportesViewModel(reporteRepository),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => FavoritosViewModel(SqliteFavoritoRepository()),
         ),
       ],
       child: const ReportaCiudadApp(),
