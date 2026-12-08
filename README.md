@@ -3,8 +3,8 @@
 Aplicación Flutter para reportar problemas urbanos (baches, basura, alumbrado,
 señalización) con foto y ubicación, y consultarlos en un mapa comunitario.
 
-**Tablero Trello:** _pegar enlace aquí_
-**Repositorio:** _pegar enlace aquí_
+**Tablero Trello:** https://trello.com/b/EtHAkxXz/reporta-ciudad-sprint-final-flutter
+**Repositorio:** https://github.com/GabyEsA845/reporta-ciudad
 
 ## Integrante
 

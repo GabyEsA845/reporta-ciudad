@@ -1,5 +1,7 @@
 # Tablero Trello · Reporta Ciudad
 
+**Enlace:** https://trello.com/b/EtHAkxXz/reporta-ciudad-sprint-final-flutter
+
 **Listas:** Pendiente · En proceso · En revisión · Terminado · Bloqueado
 **Responsable de todas las tarjetas:** Gabriel Marcelo Espinoza Angulo (proyecto individual)
 
