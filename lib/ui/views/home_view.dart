@@ -1,0 +1,95 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/router/app_router.dart';
+import '../viewmodels/auth_viewmodel.dart';
+import '../viewmodels/reportes_viewmodel.dart';
+
+/// Pantalla principal: lista de reportes de la comunidad.
+class HomeView extends StatefulWidget {
+  const HomeView({super.key});
+
+  @override
+  State<HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<HomeView> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => context.read<ReportesViewModel>().cargarReportes(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = context.watch<ReportesViewModel>();
+    final auth = context.read<AuthViewModel>();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Reportes'),
+        actions: [
+          IconButton(
+            tooltip: 'Mapa',
+            icon: const Icon(Icons.map),
+            onPressed: () => context.push(AppRoutes.mapa),
+          ),
+          IconButton(
+            tooltip: 'Favoritos',
+            icon: const Icon(Icons.star),
+            onPressed: () => context.push(AppRoutes.favoritos),
+          ),
+          IconButton(
+            tooltip: 'Cerrar sesión',
+            icon: const Icon(Icons.logout),
+            onPressed: auth.cerrarSesion,
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.push(AppRoutes.nuevoReporte),
+        icon: const Icon(Icons.add_a_photo),
+        label: const Text('Reportar'),
+      ),
+      body: RefreshIndicator(
+        onRefresh: vm.cargarReportes,
+        child: _buildBody(vm),
+      ),
+    );
+  }
+
+  Widget _buildBody(ReportesViewModel vm) {
+    if (vm.cargando && vm.reportes.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (vm.error != null && vm.reportes.isEmpty) {
+      return ListView(children: [
+        const SizedBox(height: 120),
+        Center(child: Text(vm.error!)),
+      ]);
+    }
+    if (vm.reportes.isEmpty) {
+      return ListView(children: const [
+        SizedBox(height: 120),
+        Center(child: Text('Aún no hay reportes. ¡Crea el primero!')),
+      ]);
+    }
+    return ListView.separated(
+      itemCount: vm.reportes.length,
+      separatorBuilder: (_, _) => const Divider(height: 1),
+      itemBuilder: (context, i) {
+        final r = vm.reportes[i];
+        return ListTile(
+          leading: const CircleAvatar(child: Icon(Icons.report_problem)),
+          title: Text(r.titulo),
+          subtitle: Text(r.categoria.etiqueta),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(AppRoutes.detalle(r.id)),
+        );
+      },
+    );
+  }
+}
