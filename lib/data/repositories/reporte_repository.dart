@@ -1,47 +1,113 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../core/constants/app_constants.dart';
 import '../models/reporte.dart';
 
 /// Contrato para guardar y consultar reportes en la nube.
-/// Tarea 2: FirestoreReporteRepository implementará esta interfaz.
 abstract class ReporteRepository {
   Future<List<Reporte>> obtenerReportes();
-  Future<void> crearReporte(Reporte reporte);
+
+  /// Guarda el reporte y devuelve el id asignado.
+  Future<String> crearReporte(Reporte reporte);
 }
 
-/// Implementación temporal en memoria con datos de ejemplo.
-class InMemoryReporteRepository implements ReporteRepository {
-  final List<Reporte> _reportes = [
-    Reporte(
-      id: 'demo-1',
-      titulo: 'Bache profundo en la avenida',
-      descripcion: 'Bache de aprox. 1 m de diámetro en el carril derecho.',
-      categoria: CategoriaReporte.bache,
-      latitud: AppConstants.latitudInicial + 0.002,
-      longitud: AppConstants.longitudInicial + 0.001,
-      usuarioId: 'demo',
-      fecha: DateTime(2026, 12, 8),
-    ),
-    Reporte(
-      id: 'demo-2',
-      titulo: 'Luminaria apagada',
-      descripcion: 'El poste de la esquina lleva una semana sin luz.',
-      categoria: CategoriaReporte.alumbrado,
-      latitud: AppConstants.latitudInicial - 0.001,
-      longitud: AppConstants.longitudInicial - 0.002,
-      usuarioId: 'demo',
-      fecha: DateTime(2026, 12, 7),
-    ),
-  ];
+class ReporteException implements Exception {
+  ReporteException(this.mensaje);
+  final String mensaje;
+  @override
+  String toString() => mensaje;
+}
+
+/// Implementación con Cloud Firestore, en la colección `reportes`.
+class FirestoreReporteRepository implements ReporteRepository {
+  FirestoreReporteRepository([FirebaseFirestore? db])
+      : _col = (db ?? FirebaseFirestore.instance).collection('reportes');
+
+  final CollectionReference<Map<String, dynamic>> _col;
 
   @override
   Future<List<Reporte>> obtenerReportes() async {
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    return List.unmodifiable(_reportes.reversed);
+    try {
+      final snap = await _col
+          .orderBy('fecha', descending: true)
+          .get()
+          .timeout(const Duration(seconds: 15));
+      return snap.docs.map(_desdeDocumento).toList();
+    } on FirebaseException catch (e) {
+      throw ReporteException(_traducir(e.code));
+    } on Exception {
+      throw ReporteException(
+          'No se pudieron cargar los reportes. Revisa tu conexión.');
+    }
   }
 
   @override
-  Future<void> crearReporte(Reporte reporte) async {
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    _reportes.add(reporte);
+  Future<String> crearReporte(Reporte reporte) async {
+    try {
+      final ref = _col.doc();
+      await ref
+          .set(_aDocumento(reporte))
+          .timeout(const Duration(seconds: 15));
+      return ref.id;
+    } on FirebaseException catch (e) {
+      throw ReporteException(_traducir(e.code));
+    } on Exception {
+      throw ReporteException(
+          'No se pudo guardar el reporte. Revisa tu conexión.');
+    }
+  }
+
+  static Map<String, dynamic> _aDocumento(Reporte r) => {
+        'titulo': r.titulo,
+        'descripcion': r.descripcion,
+        'categoria': r.categoria.name,
+        'latitud': r.latitud,
+        'longitud': r.longitud,
+        'imagenUrl': r.imagenUrl,
+        'usuarioId': r.usuarioId,
+        'fecha': Timestamp.fromDate(r.fecha),
+      };
+
+  static Reporte _desdeDocumento(
+      QueryDocumentSnapshot<Map<String, dynamic>> doc) {
+    final d = doc.data();
+    return Reporte(
+      id: doc.id,
+      titulo: d['titulo'] as String? ?? '',
+      descripcion: d['descripcion'] as String? ?? '',
+      categoria: CategoriaReporte.fromName(d['categoria'] as String? ?? ''),
+      latitud: (d['latitud'] as num?)?.toDouble() ?? 0,
+      longitud: (d['longitud'] as num?)?.toDouble() ?? 0,
+      imagenUrl: d['imagenUrl'] as String?,
+      usuarioId: d['usuarioId'] as String? ?? '',
+      fecha: (d['fecha'] as Timestamp?)?.toDate() ?? DateTime.now(),
+    );
+  }
+
+  static String _traducir(String code) => switch (code) {
+        'permission-denied' =>
+          'No tienes permiso para esta operación. Inicia sesión de nuevo.',
+        'unavailable' => 'El servidor no está disponible. Revisa tu conexión.',
+        'unauthenticated' => 'Tu sesión expiró. Inicia sesión de nuevo.',
+        _ => 'Error de la base de datos ($code).',
+      };
+}
+
+/// Implementación en memoria, usada en las pruebas unitarias.
+class InMemoryReporteRepository implements ReporteRepository {
+  final List<Reporte> _reportes = [];
+  int _siguienteId = 1;
+
+  @override
+  Future<List<Reporte>> obtenerReportes() async {
+    final lista = [..._reportes]..sort((a, b) => b.fecha.compareTo(a.fecha));
+    return lista;
+  }
+
+  @override
+  Future<String> crearReporte(Reporte reporte) async {
+    final id = 'mem-${_siguienteId++}';
+    _reportes.add(Reporte.fromMap({...reporte.toMap(), 'id': id}));
+    return id;
   }
 }

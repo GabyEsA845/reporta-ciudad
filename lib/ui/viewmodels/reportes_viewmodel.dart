@@ -32,6 +32,8 @@ class ReportesViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       _reportes = await _repo.obtenerReportes();
+    } on ReporteException catch (e) {
+      _error = e.mensaje;
     } catch (_) {
       _error = 'No se pudieron cargar los reportes.';
     } finally {
@@ -52,7 +54,7 @@ class ReportesViewModel extends ChangeNotifier {
     try {
       // Tarea 4 del backlog: coordenadas reales (GPS / mapa) y foto Cloudinary.
       final reporte = Reporte(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        id: '', // lo asigna el repositorio (id del documento en Firestore)
         titulo: titulo.trim(),
         descripcion: descripcion.trim(),
         categoria: categoria,
@@ -64,6 +66,9 @@ class ReportesViewModel extends ChangeNotifier {
       await _repo.crearReporte(reporte);
       await cargarReportes();
       return true;
+    } on ReporteException catch (e) {
+      _error = e.mensaje;
+      return false;
     } catch (_) {
       _error = 'No se pudo guardar el reporte.';
       return false;

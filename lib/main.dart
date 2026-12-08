@@ -21,7 +21,7 @@ Future<void> main() async {
   await Firebase.initializeApp(options: AppConfig.firebaseOptions);
 
   final AuthRepository authRepository = FirebaseAuthRepository();
-  final ReporteRepository reporteRepository = InMemoryReporteRepository();
+  final ReporteRepository reporteRepository = FirestoreReporteRepository();
 
   runApp(
     MultiProvider(
