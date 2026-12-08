@@ -6,6 +6,7 @@ import '../../core/router/app_router.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../viewmodels/favoritos_viewmodel.dart';
 import '../viewmodels/reportes_viewmodel.dart';
+import '../widgets/categoria_estilo.dart';
 
 /// Pantalla principal: lista de reportes de la comunidad.
 class HomeView extends StatefulWidget {
@@ -96,7 +97,7 @@ class _HomeViewState extends State<HomeView> {
       itemBuilder: (context, i) {
         final r = vm.reportes[i];
         return ListTile(
-          leading: const CircleAvatar(child: Icon(Icons.report_problem)),
+          leading: CategoriaAvatar(r.categoria),
           title: Text(r.titulo),
           subtitle: Text(r.categoria.etiqueta),
           trailing: const Icon(Icons.chevron_right),
