@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/router/app_router.dart';
 import '../viewmodels/auth_viewmodel.dart';
+import '../viewmodels/favoritos_viewmodel.dart';
 import '../viewmodels/reportes_viewmodel.dart';
 
 /// Pantalla principal: lista de reportes de la comunidad.
@@ -18,9 +19,17 @@ class _HomeViewState extends State<HomeView> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => context.read<ReportesViewModel>().cargarReportes(),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ReportesViewModel>().cargarReportes();
+      context
+          .read<FavoritosViewModel>()
+          .cargar(context.read<AuthViewModel>().usuarioId!);
+    });
+  }
+
+  Future<void> _cerrarSesion() async {
+    context.read<FavoritosViewModel>().limpiar();
+    await context.read<AuthViewModel>().cerrarSesion();
   }
 
   @override
@@ -30,7 +39,11 @@ class _HomeViewState extends State<HomeView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Reportes'),
+        title: ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Reportes'),
+          subtitle: Text(auth.email ?? '', overflow: TextOverflow.ellipsis),
+        ),
         actions: [
           IconButton(
             tooltip: 'Mapa',
@@ -45,7 +58,7 @@ class _HomeViewState extends State<HomeView> {
           IconButton(
             tooltip: 'Cerrar sesión',
             icon: const Icon(Icons.logout),
-            onPressed: auth.cerrarSesion,
+            onPressed: _cerrarSesion,
           ),
         ],
       ),

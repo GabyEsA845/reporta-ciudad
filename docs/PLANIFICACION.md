@@ -91,14 +91,15 @@ lib/
 ### SQLite local: tabla `favoritos`
 ```sql
 CREATE TABLE favoritos (
-  id TEXT PRIMARY KEY,      -- mismo id del reporte en Firestore
+  id TEXT NOT NULL,         -- mismo id del reporte en Firestore
   usuario_id TEXT NOT NULL, -- favoritos por usuario
   titulo TEXT NOT NULL,
   categoria TEXT NOT NULL,
   latitud REAL NOT NULL,
   longitud REAL NOT NULL,
   imagen_url TEXT,
-  guardado_en TEXT NOT NULL
+  guardado_en TEXT NOT NULL,
+  PRIMARY KEY (id, usuario_id)
 );
 ```
 **Propósito:** el usuario consulta sus reportes favoritos aunque no tenga conexión.
