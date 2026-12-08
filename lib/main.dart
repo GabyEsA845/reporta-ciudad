@@ -7,6 +7,7 @@ import 'core/config/app_config.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/favorito_repository.dart';
 import 'data/repositories/reporte_repository.dart';
+import 'data/services/ubicacion_service.dart';
 import 'ui/viewmodels/auth_viewmodel.dart';
 import 'ui/viewmodels/favoritos_viewmodel.dart';
 import 'ui/viewmodels/reportes_viewmodel.dart';
@@ -28,6 +29,7 @@ Future<void> main() async {
   runApp(
     MultiProvider(
       providers: [
+        Provider<UbicacionService>(create: (_) => GpsUbicacionService()),
         ChangeNotifierProvider(create: (_) => AuthViewModel(authRepository)),
         ChangeNotifierProvider(
           create: (_) => ReportesViewModel(reporteRepository),

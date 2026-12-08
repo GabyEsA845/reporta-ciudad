@@ -46,20 +46,21 @@ class ReportesViewModel extends ChangeNotifier {
     required String titulo,
     required String descripcion,
     required CategoriaReporte categoria,
+    required double latitud,
+    required double longitud,
     required String usuarioId,
   }) async {
     _guardando = true;
     _error = null;
     notifyListeners();
     try {
-      // Tarea 4 del backlog: coordenadas reales (GPS / mapa) y foto Cloudinary.
       final reporte = Reporte(
         id: '', // lo asigna el repositorio (id del documento en Firestore)
         titulo: titulo.trim(),
         descripcion: descripcion.trim(),
         categoria: categoria,
-        latitud: AppConstants.latitudInicial,
-        longitud: AppConstants.longitudInicial,
+        latitud: latitud,
+        longitud: longitud,
         usuarioId: usuarioId,
         fecha: DateTime.now(),
       );
