@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
 import '../viewmodels/auth_viewmodel.dart';
 import '../viewmodels/favoritos_viewmodel.dart';
 import '../viewmodels/reportes_viewmodel.dart';
+import '../widgets/categoria_estilo.dart';
+import '../widgets/imagen_reporte.dart';
+import '../widgets/mapa_osm.dart';
 
 class DetalleReporteView extends StatelessWidget {
   const DetalleReporteView({super.key, required this.reporteId});
@@ -49,21 +54,51 @@ class DetalleReporteView extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Container(
-            height: 200,
-            color: Theme.of(context).colorScheme.surfaceContainerHighest,
-            child: const Center(child: Icon(Icons.image, size: 64)),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              height: 240,
+              child: ImagenReporte(
+                url: r.imagenUrl,
+                icono: Icons.no_photography_outlined,
+              ),
+            ),
           ),
           const SizedBox(height: 16),
           Text(r.titulo, style: t.headlineSmall),
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerLeft,
-            child: Chip(label: Text(r.categoria.etiqueta)),
+            child: Chip(
+              avatar: Icon(r.categoria.icono, color: r.categoria.color),
+              label: Text(r.categoria.etiqueta),
+            ),
           ),
           const SizedBox(height: 8),
           Text(r.descripcion, style: t.bodyLarge),
           const SizedBox(height: 16),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              height: 180,
+              child: MapaOsm(
+                centro: LatLng(r.latitud, r.longitud),
+                zoom: 16,
+                interactivo: false,
+                marcadores: [
+                  Marker(
+                    point: LatLng(r.latitud, r.longitud),
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.topCenter,
+                    child: Icon(Icons.location_on,
+                        size: 40, color: r.categoria.color),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
           Text(
             'Ubicación: ${r.latitud.toStringAsFixed(5)}, '
             '${r.longitud.toStringAsFixed(5)}',

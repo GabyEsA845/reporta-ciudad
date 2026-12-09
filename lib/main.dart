@@ -6,6 +6,7 @@ import 'app.dart';
 import 'core/config/app_config.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/favorito_repository.dart';
+import 'data/repositories/imagen_repository.dart';
 import 'data/repositories/reporte_repository.dart';
 import 'data/services/ubicacion_service.dart';
 import 'ui/viewmodels/auth_viewmodel.dart';
@@ -32,7 +33,10 @@ Future<void> main() async {
         Provider<UbicacionService>(create: (_) => GpsUbicacionService()),
         ChangeNotifierProvider(create: (_) => AuthViewModel(authRepository)),
         ChangeNotifierProvider(
-          create: (_) => ReportesViewModel(reporteRepository),
+          create: (_) => ReportesViewModel(
+            reporteRepository,
+            CloudinaryImagenRepository(),
+          ),
         ),
         ChangeNotifierProvider(
           create: (_) => FavoritosViewModel(SqliteFavoritoRepository()),

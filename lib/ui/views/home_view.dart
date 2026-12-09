@@ -7,6 +7,7 @@ import '../viewmodels/auth_viewmodel.dart';
 import '../viewmodels/favoritos_viewmodel.dart';
 import '../viewmodels/reportes_viewmodel.dart';
 import '../widgets/categoria_estilo.dart';
+import '../widgets/imagen_reporte.dart';
 
 /// Pantalla principal: lista de reportes de la comunidad.
 class HomeView extends StatefulWidget {
@@ -97,9 +98,22 @@ class _HomeViewState extends State<HomeView> {
       itemBuilder: (context, i) {
         final r = vm.reportes[i];
         return ListTile(
-          leading: CategoriaAvatar(r.categoria),
+          leading: r.imagenUrl == null
+              ? CategoriaAvatar(r.categoria, radio: 24)
+              : ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: ImagenReporte(url: r.imagenUrl, ancho: 96, alto: 96),
+                  ),
+                ),
           title: Text(r.titulo),
-          subtitle: Text(r.categoria.etiqueta),
+          subtitle: Row(children: [
+            Icon(r.categoria.icono, size: 14, color: r.categoria.color),
+            const SizedBox(width: 4),
+            Text(r.categoria.etiqueta),
+          ]),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.push(AppRoutes.detalle(r.id)),
         );
