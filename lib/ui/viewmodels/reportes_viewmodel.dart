@@ -1,22 +1,33 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../data/models/reporte.dart';
+import '../../data/repositories/imagen_repository.dart';
 import '../../data/repositories/reporte_repository.dart';
 
 class ReportesViewModel extends ChangeNotifier {
-  ReportesViewModel(this._repo);
+  ReportesViewModel(this._repo, this._imagenes);
 
   final ReporteRepository _repo;
+  final ImagenRepository _imagenes;
+
+  /// Si la app tiene configurada la subida de fotos.
+  bool get fotosDisponibles => _imagenes.disponible;
 
   List<Reporte> _reportes = [];
   bool _cargando = false;
   bool _guardando = false;
+  String? _etapa;
   String? _error;
 
   List<Reporte> get reportes => _reportes;
   bool get cargando => _cargando;
   bool get guardando => _guardando;
+
+  /// Texto del paso actual mientras se guarda ("Subiendo foto…").
+  String? get etapa => _etapa;
   String? get error => _error;
 
   Reporte? buscarPorId(String id) {
@@ -49,11 +60,20 @@ class ReportesViewModel extends ChangeNotifier {
     required double latitud,
     required double longitud,
     required String usuarioId,
+    File? foto,
   }) async {
     _guardando = true;
     _error = null;
     notifyListeners();
     try {
+      String? imagenUrl;
+      if (foto != null) {
+        _etapa = 'Subiendo foto…';
+        notifyListeners();
+        imagenUrl = await _imagenes.subirImagen(foto);
+      }
+      _etapa = 'Guardando reporte…';
+      notifyListeners();
       final reporte = Reporte(
         id: '', // lo asigna el repositorio (id del documento en Firestore)
         titulo: titulo.trim(),
@@ -63,6 +83,7 @@ class ReportesViewModel extends ChangeNotifier {
         longitud: longitud,
         usuarioId: usuarioId,
         fecha: DateTime.now(),
+        imagenUrl: imagenUrl,
       );
       await _repo.crearReporte(reporte);
       await cargarReportes();
@@ -70,11 +91,15 @@ class ReportesViewModel extends ChangeNotifier {
     } on ReporteException catch (e) {
       _error = e.mensaje;
       return false;
+    } on ImagenException catch (e) {
+      _error = '${e.mensaje} El reporte no se guardó.';
+      return false;
     } catch (_) {
       _error = 'No se pudo guardar el reporte.';
       return false;
     } finally {
       _guardando = false;
+      _etapa = null;
       notifyListeners();
     }
   }
