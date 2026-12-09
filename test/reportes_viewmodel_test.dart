@@ -48,6 +48,14 @@ void main() {
     expect(vm.guardando, isFalse);
   });
 
+  test('sin conexión el reporte queda pendiente y se avisa, sin error',
+      () async {
+    final vm = ReportesViewModel(_RepoSinConexion(), FakeImagenRepository());
+    expect(await _crear(vm), isTrue);
+    expect(vm.error, isNull);
+    expect(vm.aviso, contains('se publicará automáticamente'));
+  });
+
   test('un error del repositorio se muestra como mensaje', () async {
     final vm = ReportesViewModel(_RepoConError(), FakeImagenRepository());
     await vm.cargarReportes();
@@ -74,4 +82,10 @@ class _RepoConError implements ReporteRepository {
   @override
   Future<String> crearReporte(_) async =>
       throw ReporteException('Sin conexión');
+}
+
+class _RepoSinConexion extends InMemoryReporteRepository {
+  @override
+  Future<String> crearReporte(reporte) async =>
+      throw ReportePendienteException('pendiente-1');
 }

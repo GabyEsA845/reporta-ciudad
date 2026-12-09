@@ -33,4 +33,12 @@ void main() {
     await vm.cargar('u1');
     expect(vm.favoritos.single.titulo, 'Luminaria apagada');
   });
+
+  test('quitar funciona solo con el id (sin conexión a la nube)', () async {
+    final vm = FavoritosViewModel(InMemoryFavoritoRepository());
+    await vm.alternar(reporte, 'u1');
+    await vm.quitar('u1', 'r1');
+    expect(vm.favoritos, isEmpty);
+    expect(vm.error, isNull);
+  });
 }

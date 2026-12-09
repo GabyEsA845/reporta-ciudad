@@ -6,6 +6,8 @@ import '../../core/router/app_router.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../viewmodels/favoritos_viewmodel.dart';
 import '../viewmodels/reportes_viewmodel.dart';
+import '../widgets/categoria_estilo.dart';
+import '../widgets/imagen_reporte.dart';
 
 /// Reportes marcados como favoritos, leídos desde SQLite (funciona sin red).
 class FavoritosView extends StatelessWidget {
@@ -45,7 +47,17 @@ class FavoritosView extends StatelessWidget {
             final enLinea =
                 context.read<ReportesViewModel>().buscarPorId(f.reporteId);
             return ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.star)),
+              leading: f.imagenUrl == null
+                  ? CategoriaAvatar(f.categoria, radio: 24)
+                  : ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: ImagenReporte(
+                            url: f.imagenUrl, ancho: 96, alto: 96),
+                      ),
+                    ),
               title: Text(f.titulo),
               subtitle: Text(
                 '${f.categoria.etiqueta} · '
@@ -55,13 +67,18 @@ class FavoritosView extends StatelessWidget {
               trailing: IconButton(
                 tooltip: 'Quitar de favoritos',
                 icon: const Icon(Icons.delete_outline),
-                onPressed: enLinea == null
-                    ? null
-                    : () => vm.alternar(enLinea, usuarioId),
+                onPressed: () => vm.quitar(usuarioId, f.reporteId),
               ),
-              onTap: enLinea == null
-                  ? null
-                  : () => context.push(AppRoutes.detalle(f.reporteId)),
+              onTap: () {
+                if (enLinea != null) {
+                  context.push(AppRoutes.detalle(f.reporteId));
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    content: Text('Sin conexión: el detalle completo se verá '
+                        'cuando vuelva la red. Los datos guardados están aquí.'),
+                  ));
+                }
+              },
             );
           },
         );

@@ -20,6 +20,7 @@ class ReportesViewModel extends ChangeNotifier {
   bool _cargando = false;
   bool _guardando = false;
   String? _etapa;
+  String? _aviso;
   String? _error;
 
   List<Reporte> get reportes => _reportes;
@@ -28,6 +29,9 @@ class ReportesViewModel extends ChangeNotifier {
 
   /// Texto del paso actual mientras se guarda ("Subiendo foto…").
   String? get etapa => _etapa;
+
+  /// Mensaje informativo tras guardar (por ejemplo, pendiente de sincronizar).
+  String? get aviso => _aviso;
   String? get error => _error;
 
   Reporte? buscarPorId(String id) {
@@ -64,6 +68,7 @@ class ReportesViewModel extends ChangeNotifier {
   }) async {
     _guardando = true;
     _error = null;
+    _aviso = null;
     notifyListeners();
     try {
       String? imagenUrl;
@@ -87,6 +92,11 @@ class ReportesViewModel extends ChangeNotifier {
       );
       await _repo.crearReporte(reporte);
       await cargarReportes();
+      return true;
+    } on ReportePendienteException {
+      _aviso = 'Sin conexión: el reporte se guardó en el teléfono y se '
+          'publicará automáticamente al volver la red.';
+      await cargarReportes(); // la caché local ya lo incluye
       return true;
     } on ReporteException catch (e) {
       _error = e.mensaje;
