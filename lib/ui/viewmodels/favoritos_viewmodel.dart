@@ -52,6 +52,18 @@ class FavoritosViewModel extends ChangeNotifier {
     return esFavorito(reporte.id);
   }
 
+  /// Quita un favorito usando solo su id (funciona sin conexión).
+  Future<void> quitar(String usuarioId, String reporteId) async {
+    _error = null;
+    try {
+      await _repo.eliminar(usuarioId, reporteId);
+      _favoritos = await _repo.obtenerFavoritos(usuarioId);
+    } catch (_) {
+      _error = 'No se pudo quitar el favorito.';
+    }
+    notifyListeners();
+  }
+
   /// Al cerrar sesión se limpian los favoritos en memoria.
   void limpiar() {
     _favoritos = [];

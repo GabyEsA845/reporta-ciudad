@@ -81,9 +81,26 @@ class _HomeViewState extends State<HomeView> {
       return const Center(child: CircularProgressIndicator());
     }
     if (vm.error != null && vm.reportes.isEmpty) {
-      return ListView(children: [
-        const SizedBox(height: 120),
-        Center(child: Text(vm.error!)),
+      return ListView(padding: const EdgeInsets.all(24), children: [
+        const SizedBox(height: 80),
+        const Icon(Icons.cloud_off, size: 56),
+        const SizedBox(height: 12),
+        Text(vm.error!, textAlign: TextAlign.center),
+        const SizedBox(height: 12),
+        Center(
+          child: FilledButton.tonalIcon(
+            onPressed: vm.cargarReportes,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Reintentar'),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Center(
+          child: TextButton(
+            onPressed: () => context.push(AppRoutes.favoritos),
+            child: const Text('Ver mis favoritos guardados'),
+          ),
+        ),
       ]);
     }
     if (vm.reportes.isEmpty) {
@@ -92,7 +109,7 @@ class _HomeViewState extends State<HomeView> {
         Center(child: Text('Aún no hay reportes. ¡Crea el primero!')),
       ]);
     }
-    return ListView.separated(
+    final lista = ListView.separated(
       itemCount: vm.reportes.length,
       separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, i) {
@@ -119,5 +136,18 @@ class _HomeViewState extends State<HomeView> {
         );
       },
     );
+    if (vm.error == null) return lista;
+    // Hay datos anteriores pero la última actualización falló.
+    return Column(children: [
+      MaterialBanner(
+        leading: const Icon(Icons.wifi_off),
+        content: Text(vm.error!),
+        actions: [
+          TextButton(
+              onPressed: vm.cargarReportes, child: const Text('Reintentar')),
+        ],
+      ),
+      Expanded(child: lista),
+    ]);
   }
 }
