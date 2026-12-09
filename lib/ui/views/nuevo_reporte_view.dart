@@ -4,10 +4,12 @@ import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../viewmodels/auth_viewmodel.dart';
+import '../../data/services/ubicacion_service.dart';
 import '../viewmodels/reportes_viewmodel.dart';
+import '../widgets/selector_ubicacion.dart';
 
 /// Formulario para registrar un nuevo problema urbano.
-/// Pendiente (backlog): foto con Cloudinary y ubicación GPS / en mapa.
+/// La ubicación se toma del GPS o se marca tocando el mapa.
 class NuevoReporteView extends StatefulWidget {
   const NuevoReporteView({super.key});
 
@@ -20,6 +22,8 @@ class _NuevoReporteViewState extends State<NuevoReporteView> {
   final _tituloCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
   CategoriaReporte _categoria = CategoriaReporte.bache;
+  Coordenadas? _ubicacion;
+  String? _errorUbicacion;
 
   @override
   void dispose() {
@@ -29,12 +33,17 @@ class _NuevoReporteViewState extends State<NuevoReporteView> {
   }
 
   Future<void> _guardar() async {
-    if (!_formKey.currentState!.validate()) return;
+    final formOk = _formKey.currentState!.validate();
+    setState(() => _errorUbicacion =
+        _ubicacion == null ? 'Marca la ubicación del problema.' : null);
+    if (!formOk || _ubicacion == null) return;
     final vm = context.read<ReportesViewModel>();
     final ok = await vm.crearReporte(
       titulo: _tituloCtrl.text,
       descripcion: _descCtrl.text,
       categoria: _categoria,
+      latitud: _ubicacion!.latitud,
+      longitud: _ubicacion!.longitud,
       usuarioId: context.read<AuthViewModel>().usuarioId!,
     );
     if (!mounted) return;
@@ -82,12 +91,13 @@ class _NuevoReporteViewState extends State<NuevoReporteView> {
                   : null,
             ),
             const SizedBox(height: 16),
-            const Card(
-              child: ListTile(
-                leading: Icon(Icons.photo_camera),
-                title: Text('Foto y ubicación'),
-                subtitle: Text('Disponible en la siguiente tarea.'),
-              ),
+            SelectorUbicacion(
+              valor: _ubicacion,
+              errorTexto: _errorUbicacion,
+              alCambiar: (c) => setState(() {
+                _ubicacion = c;
+                _errorUbicacion = null;
+              }),
             ),
             const SizedBox(height: 24),
             FilledButton.icon(

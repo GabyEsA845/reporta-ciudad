@@ -102,6 +102,7 @@ class _MapaViewState extends State<MapaView> {
             controller: _mapa,
             centro: _cochabamba,
             zoom: 14,
+            pantallaCompleta: true,
             marcadores: vm.reportes.map(_marcador).toList(),
           ),
           if (vm.cargando) const LinearProgressIndicator(),

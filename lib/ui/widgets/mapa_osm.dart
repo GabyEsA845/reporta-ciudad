@@ -13,6 +13,7 @@ class MapaOsm extends StatelessWidget {
     this.alTocar,
     this.controller,
     this.interactivo = true,
+    this.pantallaCompleta = false,
   });
 
   final LatLng centro;
@@ -21,6 +22,10 @@ class MapaOsm extends StatelessWidget {
   final void Function(LatLng punto)? alTocar;
   final MapController? controller;
   final bool interactivo;
+
+  /// Si el mapa llega al borde inferior de la pantalla, la atribución se
+  /// separa de la barra de navegación del sistema.
+  final bool pantallaCompleta;
 
   static const _paquete = 'com.reportaciudad.reporta_ciudad';
 
@@ -44,8 +49,12 @@ class MapaOsm extends StatelessWidget {
           userAgentPackageName: _paquete,
         ),
         MarkerLayer(markers: marcadores),
-        SimpleAttributionLayer(
-          builder: (_) => const Text('© OpenStreetMap contributors'),
+        SafeArea(
+          top: false,
+          bottom: pantallaCompleta,
+          child: SimpleAttributionLayer(
+            builder: (_) => const Text('© OpenStreetMap contributors'),
+          ),
         ),
       ],
     );
