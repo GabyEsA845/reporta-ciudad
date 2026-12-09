@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../core/constants/app_constants.dart';
@@ -9,6 +11,13 @@ abstract class ReporteRepository {
 
   /// Guarda el reporte y devuelve el id asignado.
   Future<String> crearReporte(Reporte reporte);
+}
+
+/// El reporte quedó guardado en el dispositivo pero aún no llegó al
+/// servidor (sin conexión). Firestore lo enviará solo al volver la red.
+class ReportePendienteException implements Exception {
+  ReportePendienteException(this.id);
+  final String id;
 }
 
 class ReporteException implements Exception {
@@ -45,10 +54,18 @@ class FirestoreReporteRepository implements ReporteRepository {
   Future<String> crearReporte(Reporte reporte) async {
     try {
       final ref = _col.doc();
-      await ref
-          .set(_aDocumento(reporte))
-          .timeout(const Duration(seconds: 15));
+      try {
+        await ref
+            .set(_aDocumento(reporte))
+            .timeout(const Duration(seconds: 15));
+      } on TimeoutException {
+        // Firestore ya lo guardó en su caché local y lo sincronizará luego;
+        // no se debe volver a enviar para no duplicarlo.
+        throw ReportePendienteException(ref.id);
+      }
       return ref.id;
+    } on ReportePendienteException {
+      rethrow;
     } on FirebaseException catch (e) {
       throw ReporteException(_traducir(e.code));
     } on Exception {

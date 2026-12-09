@@ -73,7 +73,9 @@ class _NuevoReporteViewState extends State<NuevoReporteView> {
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(ok ? 'Reporte publicado.' : vm.error ?? 'Error al guardar.'),
+      content: Text(ok
+          ? vm.aviso ?? 'Reporte publicado.'
+          : vm.error ?? 'Error al guardar.'),
     ));
     if (ok) context.pop();
   }
